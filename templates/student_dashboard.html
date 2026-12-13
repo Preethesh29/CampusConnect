@@ -146,10 +146,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="lg:col-span-8 flex flex-col gap-md">
           <span data-design-text-token="label-uppercase" class="font-label text-label-uppercase uppercase text-on-dark-soft">Fall 2026 Placement Drive</span>
           <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-dark text-balance">
-            Welcome back, Preethesh Kumar.
+            Welcome back.
           </h1>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-dark-soft max-w-prose text-pretty">
-            Your academic profile (B.Tech CSE, 8.64 CGPA) and resume are verified. You currently qualify for 14 active campus openings.
+          <p id="hero-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-on-dark-soft max-w-prose text-pretty">
+            Loading your academic profile and eligible openings...
           </p>
           <div class="flex flex-wrap items-center gap-md pt-sm">
             <a href="/student/jobs/" class="inline-flex items-center justify-center bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none px-xl min-h-[48px] transition-colors duration-state-change">
@@ -164,10 +164,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="lg:col-span-4 bg-surface-dark-elevated p-lg flex flex-col gap-md">
           <div class="flex items-center justify-between">
             <span data-design-text-token="label-uppercase" class="font-label text-label-uppercase uppercase text-on-dark-soft">Next Interview</span>
-            <span data-design-text-token="caption" class="font-caption text-caption text-success">Confirmed</span>
+            <span id="next-iv-status" data-design-text-token="caption" class="font-caption text-caption text-muted">None</span>
           </div>
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-dark">Bosch Global Software</h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-dark-soft">Technical Panel II • Dec 11, 2026 at 10:30 AM</p>
+          <h2 id="next-iv-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-dark">No upcoming interviews</h2>
+          <p id="next-iv-detail" data-design-text-token="body-sm" class="font-body text-body-sm text-on-dark-soft">Apply to eligible drives to see scheduled interviews here.</p>
           <a href="/student/applications/" class="inline-flex items-center gap-xs text-on-dark hover:text-primary font-label text-label-uppercase uppercase pt-xs">
             <span data-design-text-token="label-uppercase">View Schedule</span>
             <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_right</span>
@@ -269,7 +269,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         try {
           const prof = await ccApi.request('/student/profile/');
           document.getElementById('stu-cgpa').textContent = prof.cgpa || '0.00';
-        } catch {}
+          const deptCode = prof.department_detail ? prof.department_detail.code : 'Student';
+          document.getElementById('hero-subtitle').textContent =
+            `Your academic profile (${deptCode}, ${prof.cgpa} CGPA) is active. You currently qualify for ${eligibleJobs.length} open campus drives.`;
+        } catch {
+          document.getElementById('hero-subtitle').textContent =
+            `Complete your academic profile & resume to check eligibility across ${jobs.length} open campus drives.`;
+        }
+
+        if (ivs.length) {
+          const nextIv = ivs[0];
+          const statusEl = document.getElementById('next-iv-status');
+          statusEl.textContent = nextIv.result === 'PENDING' ? 'Confirmed' : nextIv.result;
+          statusEl.className = 'font-caption text-caption text-success';
+          document.getElementById('next-iv-title').textContent = nextIv.job_title;
+          document.getElementById('next-iv-detail').textContent =
+            `${nextIv.mode} • ${new Date(nextIv.scheduled_at).toLocaleString()} • ${nextIv.location_or_link}`;
+        }
 
         const grid = document.getElementById('recommended-jobs-grid');
         grid.innerHTML = eligibleJobs.length ? eligibleJobs.slice(0, 3).map(job => `
