@@ -4,3 +4,5 @@ venv/
 __pycache__/
 .env
 notes.txt
+PROJECT_DOCUMENTATION.md
+SRS_CampusConnect.md
