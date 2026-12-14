@@ -160,10 +160,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Filter Chips -->
       <div class="flex flex-wrap items-center justify-between gap-md">
         <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Filter job drives">
-          <button type="button" onclick="setFilter(&#39;all&#39;)" data-filter="all" class="filter-chip px-md py-xs bg-ink text-on-dark border border-ink font-caption text-caption rounded-none">All Roles (6)</button>
-          <button type="button" onclick="setFilter(&#39;eligible&#39;)" data-filter="eligible" class="filter-chip px-md py-xs bg-canvas text-ink border border-hairline-strong hover:border-ink font-caption text-caption rounded-none">Eligible Only (5)</button>
-          <button type="button" onclick="setFilter(&#39;software&#39;)" data-filter="software" class="filter-chip px-md py-xs bg-canvas text-ink border border-hairline-strong hover:border-ink font-caption text-caption rounded-none">Software &amp; Cloud</button>
-          <button type="button" onclick="setFilter(&#39;data&#39;)" data-filter="data" class="filter-chip px-md py-xs bg-canvas text-ink border border-hairline-strong hover:border-ink font-caption text-caption rounded-none">Data &amp; AI</button>
+          <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-chip px-md py-xs bg-ink text-on-dark border border-ink font-caption text-caption rounded-none">All Roles</button>
+          <button type="button" onclick="setFilter('eligible')" data-filter="eligible" class="filter-chip px-md py-xs bg-canvas text-ink border border-hairline-strong hover:border-ink font-caption text-caption rounded-none">Eligible Only</button>
+          <button type="button" onclick="setFilter('not-eligible')" data-filter="not-eligible" class="filter-chip px-md py-xs bg-canvas text-ink border border-hairline-strong hover:border-ink font-caption text-caption rounded-none">Not Eligible</button>
+          <select id="pkg-filter" onchange="filterJobs()" class="h-[34px] px-sm bg-canvas text-ink border border-hairline-strong font-caption text-caption rounded-none">
+            <option value="0">All Packages</option>
+            <option value="5">5+ LPA</option>
+            <option value="10">10+ LPA</option>
+            <option value="15">15+ LPA</option>
+          </select>
+          <select id="applied-filter" onchange="filterJobs()" class="h-[34px] px-sm bg-canvas text-ink border border-hairline-strong font-caption text-caption rounded-none">
+            <option value="all">All Status</option>
+            <option value="not_applied">Not Applied</option>
+            <option value="applied">Applied</option>
+          </select>
         </div>
         <span id="apply-toast" class="hidden font-caption text-caption text-success bg-surface-soft border border-hairline px-md py-xs">
           Application submitted and synced to your Applications tracker.
@@ -369,16 +379,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function filterJobs() {
       const q = document.getElementById('job-search').value.toLowerCase();
+      const minPkg = parseFloat(document.getElementById('pkg-filter').value || '0');
+      const appliedStatus = document.getElementById('applied-filter').value;
       document.querySelectorAll('.job-card').forEach(card => {
         const text = card.textContent.toLowerCase();
         const isEligible = card.dataset.eligible === 'true';
-        const cat = card.dataset.category;
+        const pkg = parseFloat(card.dataset.package || '0');
+        const isApplied = card.dataset.applied === 'true';
         const matchesFilter =
           currentFilter === 'all' ||
           (currentFilter === 'eligible' && isEligible) ||
-          currentFilter === cat;
+          (currentFilter === 'not-eligible' && !isEligible);
+        const matchesPkg = pkg >= minPkg;
+        const matchesApplied =
+          appliedStatus === 'all' ||
+          (appliedStatus === 'applied' && isApplied) ||
+          (appliedStatus === 'not_applied' && !isApplied);
         const matchesQuery = !q || text.includes(q);
-        card.classList.toggle('hidden', !(matchesFilter && matchesQuery));
+        card.classList.toggle('hidden', !(matchesFilter && matchesPkg && matchesApplied && matchesQuery));
       });
     }
 
@@ -422,7 +440,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               ? `<button onclick="applyJob(this, ${job.id})" class="bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none px-lg min-h-[40px] transition-colors"><span data-design-text-token="button">Apply Now</span></button>`
               : `<button disabled class="bg-primary-disabled text-muted font-button text-button rounded-none px-lg min-h-[40px] cursor-not-allowed"><span data-design-text-token="button">Not Eligible</span></button>`;
           return `
-            <article class="job-card bg-surface-card border border-hairline rounded-none p-lg flex flex-col justify-between gap-md" data-eligible="${eligible}" data-category="swe">
+            <article class="job-card bg-surface-card border border-hairline rounded-none p-lg flex flex-col justify-between gap-md" data-eligible="${eligible}" data-package="${job.package_lpa || 0}" data-applied="${applied}" data-category="swe">
               <div class="flex flex-col gap-xs">
                 <div class="flex items-center justify-between gap-sm">
                   <span class="font-label text-label-uppercase uppercase ${eligible ? 'text-success' : 'text-error'}">${eligible ? 'Eligible' : 'Not Eligible'}</span>

@@ -189,6 +189,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </span>
         </div>
 
+        <!-- Applicant Filters -->
+        <div class="flex flex-wrap items-center gap-sm">
+          <input id="rec-search" type="search" oninput="filterRecruiterApps()" placeholder="Search roll number..." class="h-[40px] px-md bg-canvas text-ink border border-hairline focus:border-ink focus:ring-0 rounded-none font-body text-body-sm">
+          <select id="rec-job-filter" onchange="filterRecruiterApps()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+            <option value="all">All Job Postings</option>
+          </select>
+          <select id="rec-status-filter" onchange="filterRecruiterApps()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+            <option value="all">All Statuses</option>
+            <option value="APPLIED">Applied</option>
+            <option value="SHORTLISTED">Shortlisted</option>
+            <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+            <option value="SELECTED">Selected</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+
         <div class="w-full border border-hairline bg-canvas rounded-none overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-surface-soft border-b border-hairline">
@@ -201,7 +217,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </tr>
             </thead>
             <tbody class="divide-y divide-hairline">
-              <tr class="hover:bg-surface-card">
+              <tr class="rec-app-row hover:bg-surface-card" data-job="${app.job}" data-status="${app.status}" data-roll="${(app.student_roll || '').toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Preethesh Kumar (22CS1048)</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-body tabular-nums">CSE • 8.64 CGPA</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Python, Django REST, Docker</span></td>
@@ -213,7 +229,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </div>
                 </td>
               </tr>
-              <tr class="hover:bg-surface-card">
+              <tr class="rec-app-row hover:bg-surface-card" data-job="${app.job}" data-status="${app.status}" data-roll="${(app.student_roll || '').toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Ananya Sharma (22CS1012)</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-body tabular-nums">CSE • 9.12 CGPA</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Python, PostgreSQL, React.JS</span></td>
@@ -225,7 +241,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </div>
                 </td>
               </tr>
-              <tr class="hover:bg-surface-card">
+              <tr class="rec-app-row hover:bg-surface-card" data-job="${app.job}" data-status="${app.status}" data-roll="${(app.student_roll || '').toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Rohan Verma (22EC1089)</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-body tabular-nums">ECE • 8.21 CGPA</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Python, Embedded C, REST APIs</span></td>
@@ -350,6 +366,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('rec-shortlist-count').textContent = String(
           apps.filter(a => a.status === 'SHORTLISTED').length
         );
+        const jobSel = document.getElementById('rec-job-filter');
+        if (jobSel) {
+          const prev = jobSel.value;
+          jobSel.innerHTML = '<option value="all">All Job Postings</option>' +
+            jobs.map(j => `<option value="${j.id}">${j.title}</option>`).join('');
+          jobSel.value = prev || 'all';
+        }
+
         const tbody = document.querySelector('table tbody');
         if (!apps.length) {
           tbody.innerHTML = '<tr><td colspan="4" class="px-md py-lg text-center text-muted">No applicants yet.</td></tr>';
@@ -359,7 +383,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const iv = ivByApp[app.id];
           const ivInfo = iv ? `<div class="text-xs text-muted mt-1">${new Date(iv.scheduled_at).toLocaleString()} • ${iv.mode} • Result: ${iv.result}</div>` : '';
           return `
-          <tr class="hover:bg-surface-card">
+          <tr class="rec-app-row hover:bg-surface-card" data-job="${app.job}" data-status="${app.status}" data-roll="${(app.student_roll || '').toLowerCase()}">
             <td class="px-md py-md"><span class="font-title text-title-sm text-ink">${app.student_roll}</span>${app.student_resume ? ` <a href="${app.student_resume}" target="_blank" rel="noreferrer" class="ml-2 text-xs text-primary underline">Resume</a>` : ''}</td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-body">${app.job_title}</span>${ivInfo}</td>
             <td class="px-md py-md"><span class="status-cell font-caption text-caption ${app.status === 'REJECTED' ? 'text-error' : 'text-primary'}">${app.status}</span></td>
@@ -375,6 +399,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       } catch (e) {
         console.error(e);
       }
+    }
+
+    function filterRecruiterApps() {
+      const q = (document.getElementById('rec-search').value || '').toLowerCase();
+      const jobVal = document.getElementById('rec-job-filter').value;
+      const statusVal = document.getElementById('rec-status-filter').value;
+      document.querySelectorAll('.rec-app-row').forEach(row => {
+        const matchQ = !q || row.dataset.roll.includes(q);
+        const matchJob = jobVal === 'all' || row.dataset.job === jobVal;
+        const matchStatus = statusVal === 'all' || row.dataset.status === statusVal;
+        row.classList.toggle('hidden', !(matchQ && matchJob && matchStatus));
+      });
     }
 
     function toggleInterviewMode() {

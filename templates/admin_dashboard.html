@@ -212,13 +212,28 @@
     <!-- User & Role Management Table -->
     <section class="bg-canvas py-xxl px-lg lg:px-xxl">
       <div class="max-w-[1440px] mx-auto flex flex-col gap-xl">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
           <h2 data-design-text-token="display-md" class="font-display text-display-md text-ink">User &amp; Role
             Directory</h2>
-          <span id="admin-toast"
-            class="hidden font-caption text-caption text-primary bg-surface-soft border border-hairline px-md py-xs">
-            User access policy updated.
-          </span>
+          <div class="flex flex-wrap items-center gap-sm">
+            <input id="admin-user-search" type="search" oninput="filterAdminUsers()" placeholder="Search user or email..." class="h-[40px] px-md bg-canvas text-ink border border-hairline focus:border-ink focus:ring-0 rounded-none font-body text-body-sm">
+            <select id="admin-role-filter" onchange="filterAdminUsers()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+              <option value="all">All Roles</option>
+              <option value="STUDENT">Student</option>
+              <option value="RECRUITER">Recruiter</option>
+              <option value="PLACEMENT_OFFICER">Placement Officer</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+            <select id="admin-status-filter" onchange="filterAdminUsers()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <span id="admin-toast"
+              class="hidden font-caption text-caption text-primary bg-surface-soft border border-hairline px-md py-xs">
+              User access policy updated.
+            </span>
+          </div>
         </div>
 
         <div class="w-full border border-hairline bg-canvas rounded-none overflow-x-auto">
@@ -238,7 +253,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-hairline">
-              <tr class="hover:bg-surface-card">
+              <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm"
                     class="font-title text-title-sm text-ink">Dr. Kavita Rao</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm"
@@ -252,7 +267,7 @@
                     class="px-md py-xs bg-canvas hover:bg-surface-soft text-ink border border-hairline-strong font-caption text-caption rounded-none">Suspend</button>
                 </td>
               </tr>
-              <tr class="hover:bg-surface-card">
+              <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm"
                     class="font-title text-title-sm text-ink">talent.campus@boschglobal.com</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm"
@@ -266,7 +281,7 @@
                     class="px-md py-xs bg-canvas hover:bg-surface-soft text-ink border border-hairline-strong font-caption text-caption rounded-none">Suspend</button>
                 </td>
               </tr>
-              <tr class="hover:bg-surface-card">
+              <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
                 <td class="px-md py-md"><span data-design-text-token="title-sm"
                     class="font-title text-title-sm text-ink">Preethesh Kumar (22CS1048)</span></td>
                 <td class="px-md py-md"><span data-design-text-token="body-sm"
@@ -377,7 +392,7 @@
         const users = await ccApi.request('/admin/users/');
         const tbody = document.querySelector('table tbody');
         tbody.innerHTML = users.map(u => `
-          <tr class="hover:bg-surface-card">
+          <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
             <td class="px-md py-md"><span class="font-title text-title-sm text-ink">${u.username}</span></td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-body">${u.role || 'N/A'}</span></td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-muted">${u.email || '-'}</span></td>
@@ -392,6 +407,18 @@
       } catch (e) {
         console.error(e);
       }
+    }
+
+    function filterAdminUsers() {
+      const q = (document.getElementById('admin-user-search').value || '').toLowerCase();
+      const roleVal = document.getElementById('admin-role-filter').value;
+      const statusVal = document.getElementById('admin-status-filter').value;
+      document.querySelectorAll('.admin-user-row').forEach(row => {
+        const matchQ = !q || row.dataset.search.includes(q);
+        const matchRole = roleVal === 'all' || row.dataset.role === roleVal;
+        const matchStatus = statusVal === 'all' || row.dataset.status === statusVal;
+        row.classList.toggle('hidden', !(matchQ && matchRole && matchStatus));
+      });
     }
 
     async function toggleAccess(userId, isActive) {
@@ -429,7 +456,7 @@
             const depts = await ccApi.request('/departments/');
             const tbody = document.getElementById('dept-tbody');
             tbody.innerHTML = depts.length ? depts.map(d => `
-          <tr class="hover:bg-surface-card">
+          <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
             <td class="px-md py-md"><span class="font-title text-title-sm text-ink">${d.code}</span></td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-body">${d.name}</span></td>
             <td class="px-md py-md text-right">
@@ -495,7 +522,7 @@
         document.getElementById('admin-kpi-depts').textContent = String(depts.length);
         const tbody = document.getElementById('dept-tbody');
         tbody.innerHTML = depts.length ? depts.map(d => `
-          <tr class="hover:bg-surface-card">
+          <tr class="admin-user-row hover:bg-surface-card" data-role="${u.role || 'N/A'}" data-status="${u.is_active ? 'active' : 'suspended'}" data-search="${(u.username + ' ' + (u.email || '')).toLowerCase()}">
             <td class="px-md py-md"><span class="font-title text-title-sm text-ink">${d.code}</span></td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-body">${d.name}</span></td>
             <td class="px-md py-md text-right">

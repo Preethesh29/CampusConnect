@@ -179,11 +179,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Pending Job Postings Table -->
         <div class="flex flex-col gap-md">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
             <h2 data-design-text-token="display-md" class="font-display text-display-md text-ink">Job Posting &amp; Eligibility Approvals</h2>
-            <span id="officer-toast" class="hidden font-caption text-caption text-primary bg-surface-soft border border-hairline px-md py-xs">
-              Job posting approved and published to eligible students.
-            </span>
+            <div class="flex items-center gap-sm">
+              <select id="off-job-filter" onchange="filterOfficerJobs()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+                <option value="all">All Job Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+              <span id="officer-toast" class="hidden font-caption text-caption text-primary bg-surface-soft border border-hairline px-md py-xs">
+                Job posting approved and published to eligible students.
+              </span>
+            </div>
           </div>
 
           <div class="w-full border border-hairline bg-canvas rounded-none overflow-x-auto">
@@ -204,7 +212,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Recruiter Verification Queue -->
         <div class="flex flex-col gap-md">
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-ink">Recruiter &amp; Company Verification Queue</h2>
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-ink">Recruiter &amp; Company Verification Queue</h2>
+            <select id="off-rec-filter" onchange="filterOfficerRecs()" class="h-[40px] px-md bg-canvas text-ink border border-hairline font-body text-body-sm rounded-none">
+              <option value="all">All Recruiters</option>
+              <option value="pending">Pending Verification</option>
+              <option value="verified">Verified</option>
+            </select>
+          </div>
           <div id="recruiter-queue" class="grid grid-cols-1 md:grid-cols-2 gap-lg"></div>
         </div>
 
@@ -245,7 +260,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const tbody = document.querySelector('table tbody');
         tbody.innerHTML = jobs.length ? jobs.map(job => `
-          <tr class="hover:bg-surface-card">
+          <tr class="off-job-row hover:bg-surface-card" data-status="${job.status}">
             <td class="px-md py-md">
               <div class="font-title text-title-sm text-ink">${job.company_name} • ${job.title}</div>
               <div class="font-body text-body-sm text-muted mt-1">${job.description || ''}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download class="ml-2 text-primary underline">Download JD</a>` : ''}</div>
@@ -262,7 +277,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const queue = document.getElementById('recruiter-queue');
         queue.innerHTML = recruiters.length ? recruiters.map(r => `
-          <article class="bg-surface-card border border-hairline p-lg flex items-center justify-between gap-md">
+          <article class="off-rec-card bg-surface-card border border-hairline p-lg flex items-center justify-between gap-md" data-verified="${r.is_verified ? 'verified' : 'pending'}">
             <div class="flex flex-col gap-xxs">
               <span class="font-title text-title-md text-ink">${r.company_name}</span>
               <span class="font-body text-body-sm text-muted">${r.designation || 'Recruiter'} • ${r.is_verified ? 'Verified' : 'Pending Verification'}</span>
@@ -279,6 +294,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const queue = document.getElementById('recruiter-queue');
         if (queue) queue.innerHTML = `<p class="text-body-sm text-error">Error loading recruiters: ${e.message}</p>`;
       }
+    }
+
+    function filterOfficerJobs() {
+      const val = document.getElementById('off-job-filter').value;
+      document.querySelectorAll('.off-job-row').forEach(r => {
+        r.classList.toggle('hidden', val !== 'all' && r.dataset.status !== val);
+      });
+    }
+
+    function filterOfficerRecs() {
+      const val = document.getElementById('off-rec-filter').value;
+      document.querySelectorAll('.off-rec-card').forEach(c => {
+        c.classList.toggle('hidden', val !== 'all' && c.dataset.verified !== val);
+      });
     }
 
     async function approveJob(jobId, status) {
