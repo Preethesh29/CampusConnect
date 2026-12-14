@@ -430,7 +430,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
                 <h2 class="font-title text-title-md text-ink">${job.title}</h2>
                 <p class="font-body text-body-sm text-muted">${job.company_name} • ${job.location || 'Remote'} • ${pkg}</p>
-                <p class="font-body text-body-sm text-body mt-xs">${job.description}</p>
+                <p class="font-body text-body-sm text-body mt-xs">${job.description}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download class="text-primary underline ml-1">Download JD</a>` : ''}</p>
               </div>
               <footer class="flex items-center justify-between pt-md border-t border-hairline">
                 <button type="button" onclick="openModal('${job.title.replace(/'/g, "\\'")}', '${job.company_name.replace(/'/g, "\\'")}', 'Min CGPA: ${job.min_cgpa} • Max Backlogs: ${job.max_backlogs}')" class="font-label text-label-uppercase uppercase text-ink hover:text-primary">Criteria ›</button>

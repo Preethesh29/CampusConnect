@@ -104,6 +104,7 @@ class JobPosting(models.Model):
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.PENDING
     )
+    jd_file = models.FileField(upload_to="jds/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

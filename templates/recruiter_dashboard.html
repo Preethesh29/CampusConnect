@@ -275,6 +275,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Application Deadline</span>
         <input id="job-deadline" type="datetime-local" required class="w-full h-[48px] px-md border border-hairline focus:border-ink focus:ring-0 rounded-none font-body text-body-md">
       </label>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Job Description File (PDF / DOC, optional)</span>
+        <input id="job-jd" type="file" accept=".pdf,.doc,.docx" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-surface-soft file:text-ink">
+      </label>
       <div class="flex justify-end gap-sm pt-sm border-t border-hairline">
         <button type="button" onclick="closePostModal()" class="px-xl min-h-[44px] border border-hairline-strong text-ink font-button text-button rounded-none">Cancel</button>
         <button type="submit" class="px-xl min-h-[44px] bg-primary text-on-primary font-button text-button rounded-none">Submit for Officer Approval</button>
@@ -455,16 +459,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function publishJob(e) {
       e.preventDefault();
       const toast = document.getElementById('recruiter-toast');
+      const fd = new FormData();
+      fd.append('title', document.getElementById('job-title').value.trim());
+      fd.append('description', document.getElementById('job-desc').value.trim());
+      fd.append('min_cgpa', document.getElementById('job-cgpa').value);
+      fd.append('package_lpa', document.getElementById('job-package').value);
+      fd.append('deadline', new Date(document.getElementById('job-deadline').value).toISOString());
+      const jdInput = document.getElementById('job-jd');
+      if (jdInput && jdInput.files && jdInput.files[0]) {
+        fd.append('jd_file', jdInput.files[0]);
+      }
       try {
         await ccApi.request('/jobs/', {
           method: 'POST',
-          body: JSON.stringify({
-            title: document.getElementById('job-title').value.trim(),
-            description: document.getElementById('job-desc').value.trim(),
-            min_cgpa: document.getElementById('job-cgpa').value,
-            package_lpa: document.getElementById('job-package').value,
-            deadline: new Date(document.getElementById('job-deadline').value).toISOString()
-          })
+          body: fd
         });
         closePostModal();
         toast.textContent = 'New job posting submitted to Placement Officer for approval.';

@@ -144,6 +144,7 @@ class JobPostingSerializer(serializers.ModelSerializer):
             "required_skills",
             "deadline",
             "status",
+            "jd_file",
             "created_at",
             "is_eligible",
         )
