@@ -7,6 +7,7 @@ from .views import (
     ApplicationStatusUpdateView,
     DepartmentDetailView,
     DepartmentListCreateView,
+    ForgotPasswordView,
     InterviewDetailView,
     InterviewListCreateView,
     JobPostingApproveView,
@@ -19,6 +20,7 @@ from .views import (
     RecruiterProfileView,
     RecruiterVerifyView,
     RegisterView,
+    ResetPasswordView,
     SkillListCreateView,
     StudentProfileView,
 )
@@ -28,6 +30,8 @@ urlpatterns = [
     path("auth/register/", RegisterView.as_view(), name="auth-register"),
     path("auth/login/", LoginView.as_view(), name="auth-login"),
     path("auth/me/", MeView.as_view(), name="auth-me"),
+    path("auth/forgot-password/", ForgotPasswordView.as_view(), name="auth-forgot-password"),
+    path("auth/reset-password/", ResetPasswordView.as_view(), name="auth-reset-password"),
     # Reference data
     path("departments/", DepartmentListCreateView.as_view(), name="department-list"),
     path("departments/<int:pk>/", DepartmentDetailView.as_view(), name="department-detail"),

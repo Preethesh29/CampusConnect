@@ -11,6 +11,7 @@ urlpatterns = [
     # Frontend pages (from Designs/)
     path('', TemplateView.as_view(template_name='login.html'), name='home'),
     path('login/', TemplateView.as_view(template_name='login.html'), name='login-page'),
+    path('reset-password/', TemplateView.as_view(template_name='reset_password.html'), name='reset-password-page'),
     path('student/', TemplateView.as_view(template_name='student_dashboard.html'), name='student-dashboard'),
     path('student/jobs/', TemplateView.as_view(template_name='jobs.html'), name='jobs-page'),
     path('student/applications/', TemplateView.as_view(template_name='applications.html'), name='applications-page'),

@@ -199,10 +199,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <div id="forgot-banner" class="hidden bg-surface-card border border-hairline p-md">
+          <div id="forgot-banner" class="hidden bg-surface-card border border-hairline p-md flex flex-col gap-sm">
             <p data-design-text-token="body-sm" class="font-body text-body-sm text-body">
-              Password reset instructions have been dispatched to your institutional email address.
+              Enter your email or username to receive a password reset link:
             </p>
+            <div class="flex gap-xs">
+              <input id="forgot-email" type="text" placeholder="Email or username" class="flex-1 h-[40px] px-md bg-canvas text-ink border border-hairline focus:border-ink focus:ring-0 rounded-none font-body text-body-sm">
+              <button type="button" onclick="sendForgotLink()" class="px-md h-[40px] bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none">Send</button>
+            </div>
+            <p id="forgot-msg" class="hidden font-caption text-caption text-primary"></p>
           </div>
 
           <div class="flex flex-col gap-sm">
@@ -341,7 +346,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function toggleForgot() {
-      document.getElementById('forgot-banner').classList.toggle('hidden');
+      const banner = document.getElementById('forgot-banner');
+      banner.classList.toggle('hidden');
+      const currentEmail = document.getElementById('email-input').value.trim();
+      if (currentEmail) document.getElementById('forgot-email').value = currentEmail;
+    }
+
+    async function sendForgotLink() {
+      const email = document.getElementById('forgot-email').value.trim();
+      const msgEl = document.getElementById('forgot-msg');
+      if (!email) return;
+      try {
+        const res = await fetch('/api/auth/forgot-password/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        msgEl.textContent = data.detail || 'Reset link sent.';
+        msgEl.classList.remove('hidden');
+      } catch {
+        msgEl.textContent = 'Could not send reset request.';
+        msgEl.classList.remove('hidden');
+      }
     }
 
     function toggleRegister(showReg) {

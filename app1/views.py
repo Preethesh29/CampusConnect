@@ -1,6 +1,10 @@
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.db.models import Avg, Count, Max, Q
 from django.shortcuts import get_object_or_404
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -79,6 +83,70 @@ class MeView(APIView):
 
     def get(self, request):
         return Response(UserSerializer(request.user).data)
+
+
+class ForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        identifier = (request.data.get("email") or request.data.get("username") or "").strip()
+        if not identifier:
+            return Response(
+                {"detail": "Email or username is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        User = get_user_model()
+        user = (
+            User.objects.filter(email__iexact=identifier).first()
+            or User.objects.filter(username=identifier).first()
+        )
+        if user:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            reset_url = request.build_absolute_uri(
+                f"/reset-password/?uid={uid}&token={token}"
+            )
+            send_mail(
+                subject="CampusConnect Password Reset",
+                message=f"Reset your CampusConnect password using this link:\n\n{reset_url}",
+                from_email=None,
+                recipient_list=[user.email or "noreply@campusconnect.edu"],
+                fail_silently=True,
+            )
+        return Response(
+            {"detail": "If an account exists, a password reset link has been sent."}
+        )
+
+
+class ResetPasswordView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        uid = request.data.get("uid", "")
+        token = request.data.get("token", "")
+        new_password = request.data.get("new_password", "")
+        if len(new_password) < 8:
+            return Response(
+                {"detail": "Password must be at least 8 characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        User = get_user_model()
+        try:
+            user_id = force_str(urlsafe_base64_decode(uid))
+            user = User.objects.get(pk=user_id)
+        except Exception:
+            return Response(
+                {"detail": "Invalid reset link."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not default_token_generator.check_token(user, token):
+            return Response(
+                {"detail": "Reset link is invalid or expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user.set_password(new_password)
+        user.save()
+        return Response({"detail": "Password reset successful. You can now sign in."})
 
 
 class DepartmentListCreateView(generics.ListCreateAPIView):

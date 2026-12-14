@@ -83,6 +83,30 @@ class CampusConnectAPITests(APITestCase):
         self.assertEqual(me_res.status_code, status.HTTP_200_OK)
         self.assertEqual(me_res.data["first_name"], "Rohan")
 
+    def test_forgot_and_reset_password(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+
+        forgot_res = self.client.post(
+            "/api/auth/forgot-password/", {"email": "student1@example.com"}
+        )
+        self.assertEqual(forgot_res.status_code, status.HTTP_200_OK)
+
+        uid = urlsafe_base64_encode(force_bytes(self.student_user.pk))
+        token = default_token_generator.make_token(self.student_user)
+        reset_res = self.client.post(
+            "/api/auth/reset-password/",
+            {"uid": uid, "token": token, "new_password": "newpassword123"},
+        )
+        self.assertEqual(reset_res.status_code, status.HTTP_200_OK)
+
+        login_res = self.client.post(
+            "/api/auth/login/",
+            {"username": "student1", "password": "newpassword123"},
+        )
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+
     def test_student_profile_update(self):
         self.client.force_authenticate(user=self.student_user)
         res = self.client.patch(
