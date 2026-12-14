@@ -347,7 +347,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-sm">
           <span data-design-text-token="label-uppercase" class="font-label text-label-uppercase uppercase text-ink">Session</span>
           <a href="/logout/" class="font-body text-body-sm text-muted hover:text-ink">Sign Out</a>
-          <a href="/login/" class="font-body text-body-sm text-muted hover:text-ink">Switch Role</a>
+          
         </div>
       </div>
       <div class="pt-lg border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
@@ -476,15 +476,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (role === 'recruiter') {
         if (brand) brand.href = '/recruiter/';
         if (badge) badge.textContent = 'Bosch Global • Verified';
-        if (nav) nav.innerHTML = '<a href="/recruiter/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Recruiter Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a><a href="/login/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Switch Role</span></a>';
+        if (nav) nav.innerHTML = '<a href="/recruiter/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Recruiter Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
       } else if (role === 'officer') {
         if (brand) brand.href = '/officer/';
         if (badge) badge.textContent = 'Dr. Kavita Rao • TPO';
-        if (nav) nav.innerHTML = '<a href="/officer/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Officer Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a><a href="/login/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Switch Role</span></a>';
+        if (nav) nav.innerHTML = '<a href="/officer/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Officer Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
       } else if (role === 'admin') {
         if (brand) brand.href = '/admin-dashboard/';
         if (badge) badge.textContent = 'System Admin • Root';
-        if (nav) nav.innerHTML = '<a href="/admin-dashboard/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Admin Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a><a href="/login/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Switch Role</span></a>';
+        if (nav) nav.innerHTML = '<a href="/admin-dashboard/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Admin Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
       }
     })();
   </script>
