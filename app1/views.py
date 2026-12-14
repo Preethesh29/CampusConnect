@@ -100,7 +100,7 @@ class ForgotPasswordView(APIView):
             User.objects.filter(email__iexact=identifier).first()
             or User.objects.filter(username=identifier).first()
         )
-        if user:
+        if user and getattr(getattr(user, "profile", None), "role", None) == UserProfile.Role.STUDENT:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
             reset_url = request.build_absolute_uri(
@@ -138,6 +138,11 @@ class ResetPasswordView(APIView):
             return Response(
                 {"detail": "Invalid reset link."},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+        if getattr(getattr(user, "profile", None), "role", None) != UserProfile.Role.STUDENT:
+            return Response(
+                {"detail": "Password reset is only available for student accounts."},
+                status=status.HTTP_403_FORBIDDEN,
             )
         if not default_token_generator.check_token(user, token):
             return Response(

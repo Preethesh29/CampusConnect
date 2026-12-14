@@ -179,7 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
             <div class="flex items-center justify-between">
               <span data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Password</span>
-              <button type="button" onclick="toggleForgot()" class="font-caption text-caption text-primary hover:underline">Forgot password?</button>
+              <button id="forgot-btn" type="button" onclick="toggleForgot()" class="font-caption text-caption text-primary hover:underline">Forgot password?</button>
             </div>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-muted absolute left-md pointer-events-none" aria-hidden="true">lock</span>
@@ -330,6 +330,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (noticeEl) noticeEl.textContent = cfg.notice;
       const regBtn = document.getElementById('reg-toggle-btn');
       if (regBtn) regBtn.classList.toggle('hidden', role !== 'student');
+      const forgotBtn = document.getElementById('forgot-btn');
+      if (forgotBtn) forgotBtn.classList.toggle('hidden', role !== 'student');
+      if (role !== 'student') {
+        const fb = document.getElementById('forgot-banner');
+        if (fb) fb.classList.add('hidden');
+      }
       saveRoleState(role);
     }
 
