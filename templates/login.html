@@ -144,31 +144,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-uppercase" class="font-label text-label-uppercase uppercase text-muted">Portal Access</span>
           <h2 data-design-text-token="display-md" class="font-display text-display-md text-ink" id="auth-heading">Sign in to CampusConnect</h2>
           <p data-design-text-token="body-sm" class="font-body text-body-sm text-body" id="auth-subtitle">
-            Select your institutional role and enter your credentials to continue.
+            Enter your credentials to sign in. You will be routed to your portal automatically.
           </p>
         </header>
-
-        <!-- Role Selector Tabs -->
-        <div class="grid grid-cols-4 border-b border-hairline" role="tablist" aria-label="User Role">
-          <button type="button" role="tab" aria-selected="true" data-role="student" onclick="selectRole(&#39;student&#39;)" class="role-tab py-sm text-center font-label text-label-uppercase uppercase text-ink border-b-2 border-ink transition-colors duration-state-change">
-            <span data-design-text-token="label-uppercase">Student</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-role="recruiter" onclick="selectRole(&#39;recruiter&#39;)" class="role-tab py-sm text-center font-label text-label-uppercase uppercase text-muted border-b-2 border-transparent hover:text-ink transition-colors duration-state-change">
-            <span data-design-text-token="label-uppercase">Recruiter</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-role="officer" onclick="selectRole(&#39;officer&#39;)" class="role-tab py-sm text-center font-label text-label-uppercase uppercase text-muted border-b-2 border-transparent hover:text-ink transition-colors duration-state-change">
-            <span data-design-text-token="label-uppercase">Officer</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-role="admin" onclick="selectRole(&#39;admin&#39;)" class="role-tab py-sm text-center font-label text-label-uppercase uppercase text-muted border-b-2 border-transparent hover:text-ink transition-colors duration-state-change">
-            <span data-design-text-token="label-uppercase">Admin</span>
-          </button>
-        </div>
 
         <!-- Login Form -->
         <form id="login-form" class="flex flex-col gap-lg" onsubmit="handleSignIn(event)">
           <!-- COMPONENT: input-field-icon -->
           <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
-            <span data-design-text-token="title-sm" class="font-title text-title-sm text-ink" id="email-label">University Email</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-ink" id="email-label">Username or Email</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-muted absolute left-md pointer-events-none" aria-hidden="true">mail</span>
               <input id="email-input" type="text" required value="" placeholder="username or email" class="w-full h-[48px] pl-xxl pr-md bg-canvas text-ink placeholder:text-muted font-body text-body-md border border-hairline focus:border-ink focus:ring-0 rounded-none transition-colors duration-state-change">
@@ -258,86 +242,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    let currentRole = 'student';
-    const roleConfig = {
-      student: {
-        emailLabel: 'University Email',
-        emailValue: 'preethesh.kumar@campusconnect.edu',
-        subtitle: 'Access eligible drives, automatic CGPA checks, and interview schedules.',
-        notice: 'Preethesh Kumar (22CS1048 • Student)',
-        target: '/student/'
-      },
-      recruiter: {
-        emailLabel: 'Corporate Recruiter Email',
-        emailValue: 'talent.campus@boschglobal.com',
-        subtitle: 'Publish campus openings, review eligible applicants, and schedule panels.',
-        notice: 'Bosch Global Software (Verified Recruiter)',
-        target: '/recruiter/'
-      },
-      officer: {
-        emailLabel: 'Placement Cell Email',
-        emailValue: 'tpo.officer@campusconnect.edu',
-        subtitle: 'Verify recruiters, approve job postings, and monitor placement analytics.',
-        notice: 'Dr. Kavita Rao (Placement Officer)',
-        target: '/officer/'
-      },
-      admin: {
-        emailLabel: 'Administrator Email',
-        emailValue: 'sysadmin@campusconnect.edu',
-        subtitle: 'Manage departments, user roles, and institutional placement governance.',
-        notice: 'System Administrator (Root)',
-        target: '/admin-dashboard/'
-      }
-    };
-
-    function saveRoleState(role) {
-      let store = {};
-      try { store = JSON.parse(localStorage.getItem('cc_demo_store') || '{}'); } catch (e) {}
-      if (!store.role && window.name && window.name.startsWith('{')) {
-        try { store = JSON.parse(window.name); } catch (e) {}
-      }
-      store.role = role;
-      const serialized = JSON.stringify(store);
-      try { localStorage.setItem('cc_demo_store', serialized); } catch (e) {}
-      try { window.name = serialized; } catch (e) {}
-    }
-
     const roleTargets = {
       STUDENT: '/student/',
       RECRUITER: '/recruiter/',
       PLACEMENT_OFFICER: '/officer/',
-      ADMIN: '/admin-dashboard/',
-      student: '/student/',
-      recruiter: '/recruiter/',
-      officer: '/officer/',
-      admin: '/admin-dashboard/'
+      ADMIN: '/admin-dashboard/'
     };
-
-    function selectRole(role) {
-      currentRole = role;
-      document.querySelectorAll('.role-tab').forEach(tab => {
-        const active = tab.dataset.role === role;
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        tab.classList.toggle('text-ink', active);
-        tab.classList.toggle('border-ink', active);
-        tab.classList.toggle('text-muted', !active);
-        tab.classList.toggle('border-transparent', !active);
-      });
-      const cfg = roleConfig[role];
-      document.getElementById('email-label').textContent = cfg.emailLabel;
-      document.getElementById('auth-subtitle').textContent = cfg.subtitle;
-      const noticeEl = document.querySelector('#demo-notice strong');
-      if (noticeEl) noticeEl.textContent = cfg.notice;
-      const regBtn = document.getElementById('reg-toggle-btn');
-      if (regBtn) regBtn.classList.toggle('hidden', role !== 'student');
-      const forgotBtn = document.getElementById('forgot-btn');
-      if (forgotBtn) forgotBtn.classList.toggle('hidden', role !== 'student');
-      if (role !== 'student') {
-        const fb = document.getElementById('forgot-banner');
-        if (fb) fb.classList.add('hidden');
-      }
-      saveRoleState(role);
-    }
 
     function togglePassword() {
       const input = document.getElementById('password-input');
@@ -404,8 +314,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         localStorage.setItem('cc_token', data.token);
         localStorage.setItem('cc_user', JSON.stringify(data.user));
-        saveRoleState(currentRole);
-        const role = data.user && data.user.role ? data.user.role : currentRole;
+        const role = data.user && data.user.role ? data.user.role : 'STUDENT';
         window.location.href = roleTargets[role] || '/student/';
       } catch (err) {
         errEl.textContent = 'Network error connecting to backend.';
@@ -436,7 +345,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         localStorage.setItem('cc_token', data.token);
         localStorage.setItem('cc_user', JSON.stringify(data.user));
-        saveRoleState('student');
         window.location.href = '/student/';
       } catch (err) {
         errEl.textContent = 'Network error connecting to backend.';

@@ -16,12 +16,18 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    role = serializers.CharField(source="profile.role", read_only=True)
-    phone = serializers.CharField(source="profile.phone", read_only=True)
+    role = serializers.SerializerMethodField()
+    phone = serializers.CharField(source="profile.phone", read_only=True, default="")
 
     class Meta:
         model = User
         fields = ("id", "username", "email", "first_name", "last_name", "role", "phone", "is_active")
+
+    def get_role(self, obj):
+        profile = getattr(obj, "profile", None)
+        if profile:
+            return profile.role
+        return "ADMIN" if obj.is_superuser else "STUDENT"
 
 
 class RegisterSerializer(serializers.ModelSerializer):
