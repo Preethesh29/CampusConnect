@@ -242,6 +242,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    // Silent background warm-up for Render & Supabase connection pool
+    fetch('/api/health/').catch(() => {});
+
     const roleTargets = {
       STUDENT: '/student/',
       RECRUITER: '/recruiter/',

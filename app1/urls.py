@@ -8,6 +8,7 @@ from .views import (
     DepartmentDetailView,
     DepartmentListCreateView,
     ForgotPasswordView,
+    HealthCheckView,
     InterviewDetailView,
     InterviewListCreateView,
     JobPostingApproveView,
@@ -26,7 +27,8 @@ from .views import (
 )
 
 urlpatterns = [
-    # Auth
+    # Auth & Health
+    path("health/", HealthCheckView.as_view(), name="health-check"),
     path("auth/register/", RegisterView.as_view(), name="auth-register"),
     path("auth/login/", LoginView.as_view(), name="auth-login"),
     path("auth/me/", MeView.as_view(), name="auth-me"),
