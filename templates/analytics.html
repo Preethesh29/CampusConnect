@@ -464,26 +464,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     (function syncRoleNav() {
-      let store = {};
-      try { store = JSON.parse(localStorage.getItem('cc_demo_store') || '{}'); } catch (e) {}
-      if (!store.role && window.name && window.name.startsWith('{')) {
-        try { store = JSON.parse(window.name); } catch (e) {}
-      }
-      const role = store.role || 'student';
+      const user = ccApi.getUser();
+      const role = user && user.role ? user.role : 'STUDENT';
       const nav = document.querySelector('header nav');
-      const badge = document.querySelector('header a[href="/student/profile/"] span[data-design-text-token="caption"]');
       const brand = document.querySelector('header a[href="/student/"]');
-      if (role === 'recruiter') {
+      if (role === 'RECRUITER') {
         if (brand) brand.href = '/recruiter/';
-        if (badge) badge.textContent = 'Bosch Global • Verified';
         if (nav) nav.innerHTML = '<a href="/recruiter/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Recruiter Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
-      } else if (role === 'officer') {
+      } else if (role === 'PLACEMENT_OFFICER') {
         if (brand) brand.href = '/officer/';
-        if (badge) badge.textContent = 'Dr. Kavita Rao • TPO';
         if (nav) nav.innerHTML = '<a href="/officer/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Officer Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
-      } else if (role === 'admin') {
+      } else if (role === 'ADMIN') {
         if (brand) brand.href = '/admin-dashboard/';
-        if (badge) badge.textContent = 'System Admin • Root';
         if (nav) nav.innerHTML = '<a href="/admin-dashboard/" class="h-full inline-flex items-center font-nav text-nav-link text-muted hover:text-ink border-b-2 border-transparent"><span data-design-text-token="nav-link">Admin Console</span></a><a href="/analytics/" class="h-full inline-flex items-center font-nav text-nav-link text-ink border-b-2 border-primary"><span data-design-text-token="nav-link">Analytics</span></a>';
       }
     })();
