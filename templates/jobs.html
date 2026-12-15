@@ -326,6 +326,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
+  <!-- Apply with Job-Specific Resume Modal -->
+  <div id="apply-modal" class="hidden fixed inset-0 z-50 bg-surface-dark/70 flex items-center justify-center p-lg">
+    <form class="bg-canvas border border-hairline w-full max-w-md p-xl flex flex-col gap-md" onsubmit="submitApplication(event)">
+      <div class="flex items-start justify-between gap-md">
+        <div>
+          <span class="font-label text-label-uppercase uppercase text-primary" id="apply-company">Apply</span>
+          <h3 class="font-title text-title-lg text-ink" id="apply-role">Submit Application</h3>
+        </div>
+        <button type="button" onclick="closeApplyModal()" aria-label="Close modal" class="w-10 h-10 border border-hairline flex items-center justify-center text-ink hover:bg-surface-soft">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <input id="apply-job-id" type="hidden">
+      <label class="flex flex-col gap-xs">
+        <span class="font-title text-title-sm text-ink">Upload Job-Specific Resume (PDF / DOC, optional)</span>
+        <span class="font-caption text-caption text-muted">Leave empty to use your default profile resume.</span>
+        <input id="apply-resume-file" type="file" accept=".pdf,.doc,.docx" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-surface-soft file:text-ink">
+      </label>
+      <div class="pt-md border-t border-hairline flex justify-end gap-sm">
+        <button type="button" onclick="closeApplyModal()" class="px-xl min-h-[44px] border border-hairline-strong text-ink font-button text-button rounded-none">Cancel</button>
+        <button type="submit" class="px-xl min-h-[44px] bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none">Confirm &amp; Apply</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Shared Footer -->
   <footer class="bg-surface-soft text-body border-t border-hairline py-xxl px-lg lg:px-xxl">
     <div class="max-w-[1440px] mx-auto flex flex-col gap-xl">
@@ -400,19 +425,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
 
-    async function applyJob(btn, jobId) {
+    let pendingApplyBtn = null;
+
+    function applyJob(btn, jobId, roleTitle, companyName) {
+      pendingApplyBtn = btn;
+      document.getElementById('apply-job-id').value = String(jobId);
+      document.getElementById('apply-role').textContent = roleTitle || 'Submit Application';
+      document.getElementById('apply-company').textContent = companyName || 'Apply';
+      document.getElementById('apply-resume-file').value = '';
+      document.getElementById('apply-modal').classList.remove('hidden');
+    }
+
+    function closeApplyModal() {
+      document.getElementById('apply-modal').classList.add('hidden');
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
       const toast = document.getElementById('apply-toast');
+      const jobId = document.getElementById('apply-job-id').value;
+      const fd = new FormData();
+      fd.append('job', jobId);
+      const fileInput = document.getElementById('apply-resume-file');
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        fd.append('resume', fileInput.files[0]);
+      }
       try {
         await ccApi.request('/applications/', {
           method: 'POST',
-          body: JSON.stringify({ job: jobId })
+          body: fd
         });
-        btn.disabled = true;
-        btn.className = 'bg-primary-disabled text-ink font-button text-button rounded-none px-lg min-h-[40px] cursor-not-allowed';
-        btn.innerHTML = '<span data-design-text-token="button">Applied</span>';
+        closeApplyModal();
+        if (pendingApplyBtn) {
+          pendingApplyBtn.disabled = true;
+          pendingApplyBtn.className = 'bg-primary-disabled text-ink font-button text-button rounded-none px-lg min-h-[40px] cursor-not-allowed';
+          pendingApplyBtn.innerHTML = '<span data-design-text-token="button">Applied</span>';
+          const card = pendingApplyBtn.closest('.job-card');
+          if (card) card.dataset.applied = 'true';
+        }
         toast.textContent = 'Application submitted successfully!';
         toast.classList.remove('hidden');
       } catch (err) {
+        closeApplyModal();
         toast.textContent = err.message || 'Could not apply.';
         toast.classList.remove('hidden');
       }
@@ -437,7 +491,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const btnHtml = applied
             ? `<button disabled class="bg-primary-disabled text-ink font-button text-button rounded-none px-lg min-h-[40px] cursor-not-allowed"><span data-design-text-token="button">Applied</span></button>`
             : eligible
-              ? `<button onclick="applyJob(this, ${job.id})" class="bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none px-lg min-h-[40px] transition-colors"><span data-design-text-token="button">Apply Now</span></button>`
+              ? `<button onclick="applyJob(this, ${job.id}, '${job.title.replace(/'/g, "\\'")}', '${job.company_name.replace(/'/g, "\\'")}')" class="bg-primary hover:bg-primary-active text-on-primary font-button text-button rounded-none px-lg min-h-[40px] transition-colors"><span data-design-text-token="button">Apply Now</span></button>`
               : `<button disabled class="bg-primary-disabled text-muted font-button text-button rounded-none px-lg min-h-[40px] cursor-not-allowed"><span data-design-text-token="button">Not Eligible</span></button>`;
           return `
             <article class="job-card bg-surface-card border border-hairline rounded-none p-lg flex flex-col justify-between gap-md" data-eligible="${eligible}" data-package="${job.package_lpa || 0}" data-applied="${applied}" data-category="swe">
@@ -448,7 +502,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
                 <h2 class="font-title text-title-md text-ink">${job.title}</h2>
                 <p class="font-body text-body-sm text-muted">${job.company_name} • ${job.location || 'Remote'} • ${pkg}</p>
-                <p class="font-body text-body-sm text-body mt-xs">${job.description}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download class="text-primary underline ml-1">Download JD</a>` : ''}</p>
+                <p class="font-body text-body-sm text-body mt-xs">${job.description}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download="${job.jd_file.split('/').pop()}" class="text-primary underline ml-1">Download JD</a>` : ''}</p>
               </div>
               <footer class="flex items-center justify-between pt-md border-t border-hairline">
                 <button type="button" onclick="openModal('${job.title.replace(/'/g, "\\'")}', '${job.company_name.replace(/'/g, "\\'")}', 'Min CGPA: ${job.min_cgpa} • Max Backlogs: ${job.max_backlogs}')" class="font-label text-label-uppercase uppercase text-ink hover:text-primary">Criteria ›</button>

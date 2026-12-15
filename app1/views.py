@@ -3,6 +3,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import connection
 from django.db.models import Avg, Count, Max, Q
+from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -334,9 +335,11 @@ class ApplicationListCreateView(generics.ListCreateAPIView):
         if not eligible:
             return Response({"detail": reason}, status=status.HTTP_400_BAD_REQUEST)
 
-        application = Application.objects.create(student=student, job=job)
+        resume = request.FILES.get("resume")
+        application = Application.objects.create(student=student, job=job, resume=resume)
         return Response(
-            ApplicationSerializer(application).data, status=status.HTTP_201_CREATED
+            ApplicationSerializer(application, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
         )
 
 
@@ -431,6 +434,20 @@ class PlacementAnalyticsView(APIView):
                 }
             )
 
+        month_counts = {
+            row["m"].month: row["cnt"]
+            for row in selected_apps.annotate(m=TruncMonth("updated_at"))
+            .values("m")
+            .annotate(cnt=Count("id"))
+            if row["m"]
+        }
+        months = [(8, "Aug"), (9, "Sep"), (10, "Oct"), (11, "Nov"), (12, "Dec")]
+        running = 0
+        monthly_offers = []
+        for m_num, m_label in months:
+            running += month_counts.get(m_num, 0)
+            monthly_offers.append({"label": m_label, "count": running})
+
         return Response(
             {
                 "total_students": UserProfile.objects.filter(
@@ -450,6 +467,7 @@ class PlacementAnalyticsView(APIView):
                 "max_package_lpa": float(round(pkg_agg["max_pkg"], 2)) if pkg_agg["max_pkg"] else 0,
                 "department_stats": dept_stats,
                 "recruiter_stats": recruiter_stats,
+                "monthly_offers": monthly_offers,
             }
         )
 

@@ -188,8 +188,11 @@ class ApplicationSerializer(serializers.ModelSerializer):
         if not request or not request.user.is_authenticated:
             return None
         role = getattr(getattr(request.user, "profile", None), "role", None)
-        if role == "RECRUITER" and obj.student.resume:
-            return obj.student.resume.url
+        if role == "RECRUITER":
+            if obj.resume:
+                return obj.resume.url
+            if obj.student.resume:
+                return obj.student.resume.url
         return None
 
 

@@ -263,7 +263,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <tr class="off-job-row hover:bg-surface-card" data-status="${job.status}">
             <td class="px-md py-md">
               <div class="font-title text-title-sm text-ink">${job.company_name} • ${job.title}</div>
-              <div class="font-body text-body-sm text-muted mt-1">${job.description || ''}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download class="ml-2 text-primary underline">Download JD</a>` : ''}</div>
+              <div class="font-body text-body-sm text-muted mt-1">${job.description || ''}${job.jd_file ? ` <a href="${job.jd_file}" target="_blank" download="${job.jd_file.split('/').pop()}" class="ml-2 text-primary underline">Download JD</a>` : ''}</div>
             </td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-body">Min CGPA ${job.min_cgpa} • Max Backlogs ${job.max_backlogs}</span></td>
             <td class="px-md py-md"><span class="font-body text-body-sm text-ink tabular-nums">${job.package_lpa ? job.package_lpa + ' LPA' : 'TBD'}</span></td>

@@ -132,6 +132,7 @@ class Application(models.Model):
     status = models.CharField(
         max_length=25, choices=Status.choices, default=Status.APPLIED
     )
+    resume = models.FileField(upload_to="application_resumes/", blank=True, null=True)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
