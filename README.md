@@ -34,4 +34,3 @@ https://bsa-final-project.onrender.com
 - Placement Officers can access the system using their assigned credentials.
 - Each user role has access to features based on its permissions.
 
-**Note:** The above credentials are for development/testing purposes. Change default passwords before production deployment.
